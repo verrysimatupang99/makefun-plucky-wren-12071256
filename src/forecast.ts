@@ -1,5 +1,27 @@
-export const FORECAST_TEXT = `BTC is $47.1k on 7 Dec 2026 after a $40.8k weekend low: down 46% YTD, 9% below the $51.8k realized price. Demand, not issuance, is the problem. Farside: US spot ETFs lost $1.8B in the week to 4 Dec (~38k BTC, 12x weekly issuance); CoinGlass exchange reserves: 3.462M BTC, +0.54%/7d. Stress is priced: ~40% of post-Oct redemptions were basis unwinds, funding is -0.0067%/8h; 25 Dec options: $8.6B OI, put premium.
+import { marketEvidence as evidence } from './marketEvidence.ts';
+import {
+  formatCompactUsd,
+  scenarios,
+  totalProbability,
+  weightedMeanUsd,
+} from './scenarios.ts';
 
-Paths: 20% bull - 9 Dec Fed sticks to 25bp (96.6% priced), ETF flows turn positive, squeeze to $58k. 55% base - 10 Dec core CPI <0.3% m/m, redemptions slow, price reverts toward realized value. 25% bear - CPI >=0.3% or reserves >3.5M; retest $39k. Three straight $500M/day outflows invalidate the rebound.
+if (Math.abs(totalProbability() - 1) > 1e-9) {
+  throw new Error('forecast scenario probabilities must sum to 1');
+}
 
-Confidence 58%. Christmas Day 2026 BTC price: $49,500; range $39,000-$58,000.`;
+const weightedMeanText = formatCompactUsd(weightedMeanUsd());
+const pointCallUsd = Math.round(weightedMeanUsd() / 100) * 100;
+const pointCallText = `$${pointCallUsd.toLocaleString('en-US')}`;
+const scenarioText = scenarios
+  .map(
+    (scenario) =>
+      `${Math.round(scenario.probability * 100)}% ${scenario.trigger}, ${formatCompactUsd(scenario.targetUsd)}`,
+  )
+  .join('; ');
+
+export const FORECAST_TEXT = `BTC is ${evidence.spot.priceText} on ${evidence.spot.asOf} after a ${evidence.spot.weekendLowText} weekend low, ${evidence.realizedPrice.discountText} below the ${evidence.realizedPrice.valueText} realized price. US spot ETFs lost ${evidence.etfFlows.weeklyOutflowText} in the week to ${evidence.etfFlows.weekEnding} (${evidence.etfFlows.source}), ${evidence.etfFlows.bitcoinText}, ${evidence.etfFlows.issuanceMultipleText} weekly issuance; ${evidence.exchangeReserves.source} reserves: ${evidence.exchangeReserves.levelText}, ${evidence.exchangeReserves.sevenDayChangeText}.
+
+Capitulation is advanced: funding is ${evidence.derivatives.fundingText}; Deribit's ${evidence.derivatives.expiry} forward is ${evidence.derivatives.forwardText}, and ${evidence.derivatives.impliedVolatilityText} implied volatility makes ${evidence.derivatives.sigmaBandText} a one-sigma band. The constraint is cash: ERC-20 stablecoins on exchanges fell from ${evidence.liquidity.exchangeStablecoinsBeforeText} to ${evidence.liquidity.exchangeStablecoinsNowText} since ${evidence.liquidity.since} (${evidence.liquidity.source}), and a 25bp Fed hike on ${evidence.liquidity.fedDate} is ${evidence.liquidity.hikeOddsText} priced.
+
+Paths: ${scenarioText}. Weighted mean ${weightedMeanText}. 65% confidence in a $40k-$56.5k range. Christmas Day 2026 BTC: ${pointCallText}.`;
