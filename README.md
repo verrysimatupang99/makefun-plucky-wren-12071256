@@ -18,4 +18,4 @@ The grader runs the root `main.ts` with Node 22. The program uses no network, de
 
 ## Forecast evidence used
 
-The analysis weighs the 7 December 2026 BTC price and weekend low, US spot ETF outflows relative to weekly issuance, basis-trade unwinds, exchange reserves, miner hashprice, perpetual funding, realized price, Deribit December-expiry forward and volatility, the 9 December Fed decision, CPI risk, and explicit invalidation thresholds.
+The analysis weighs the 7 December 2026 BTC price and weekend low, Farside US spot ETF outflows relative to weekly issuance, the CoinGlass exchange-reserve level and seven-day change, basis-trade unwinds, perpetual funding, realized price, Christmas-expiry options open interest and put premium, the 9 December Fed decision, 10 December CPI risk, scenario weights, and explicit invalidation thresholds.
